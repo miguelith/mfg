@@ -1,10 +1,31 @@
+from pathlib import Path
+
 import pygame
 
+# Screen Settings
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 FPS = 60
+
+# Assets Location
+ASSETS = Path(__file__).parent / "assets"
+
+# Player
+PLAYER_DIR = str(ASSETS / "player")
+PLAYER_RUN_PATTERN = "run_*.png"
+PLAYER_JUMP_PATTERN = "jump_*.png"
+PLAYER_FRAME_DURATION = 0.1
+
+# Platform
+PLATFORM_DIR = str(ASSETS / "platform")
+PLATFORM_FILENAME = "platform.png"
+PLATFORM_POSITION = pygame.Vector2(0, SCREEN_HEIGHT * 0.75)
+
+# Physics
 PLAYER_JUMP_STRENGTH = 2000
 GRAVITY = 98
+
+# Jump Key Swap Mechanics
 JUMP_KEY_SWAP_CD = 5
 JUMP_KEYS = [
     pygame.K_1,

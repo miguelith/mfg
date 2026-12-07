@@ -1,8 +1,19 @@
 import os
+from enum import Enum
+from pathlib import Path
 
 import pygame
 
-from config import PLATFORM_DIR, PLATFORM_FILENAME
+from config import (
+    GRAVITY,
+    PLATFORM_DIR,
+    PLATFORM_FILENAME,
+    PLAYER_DIR,
+    PLAYER_FRAME_DURATION,
+    PLAYER_JUMP_PATTERN,
+    PLAYER_JUMP_STRENGTH,
+    PLAYER_RUN_PATTERN,
+)
 
 
 class Platform(pygame.sprite.Sprite):
@@ -12,4 +23,72 @@ class Platform(pygame.sprite.Sprite):
         self.image = pygame.image.load(os.path.join(PLATFORM_DIR, PLATFORM_FILENAME))
         self.rect = self.image.get_frect(topleft=pos)
 
-        self.image.convert_alpha()
+        self.image = self.image.convert_alpha()
+
+
+class PlayerState(Enum):
+    RUNNING = 1
+    JUMPING = 2
+
+
+class Player(pygame.sprite.Sprite):
+    def __init__(self, platform, pos, *group):
+        super().__init__()
+        self.add(*group)
+
+        # Animations
+        self.run_frames = [
+            pygame.image.load(frame)
+            for frame in sorted(Path(PLAYER_DIR).glob(PLAYER_RUN_PATTERN))
+        ]
+        self.rect = self.run_frames[0].get_frect(midbottom=pos)
+        self.jump_frames = [
+            pygame.image.load(frame).convert_alpha()
+            for frame in sorted(Path(PLAYER_DIR).glob(PLAYER_JUMP_PATTERN))
+        ]
+        self.run_frames = [f.convert_alpha() for f in self.run_frames]
+        self.state = PlayerState.RUNNING
+        self.frame_timer = 0
+        self.frame_index = 0
+        self.image = self.run_frames[self.frame_index]
+
+        # Physics
+        self.platform = platform
+        self.vy = 0
+        self.on_platform = True
+
+    def update(self, dt):
+        frames = None
+        match self.state:
+            case PlayerState.RUNNING:
+                frames = self.run_frames
+            case PlayerState.JUMPING:
+                frames = self.jump_frames
+            case _:
+                raise ValueError(f"Invalid player state: {self.state}")
+
+        self.frame_timer += dt
+        if self.frame_timer > PLAYER_FRAME_DURATION:
+            self.frame_index = (self.frame_index + 1) % len(frames)
+            self.frame_timer = 0
+        self.image = frames[self.frame_index]
+
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_SPACE] and self.on_platform:
+            self.vy += -PLAYER_JUMP_STRENGTH
+            self.on_platform = False
+            self.state = PlayerState.JUMPING
+            self.frame_index = 0
+            self.frame_timer = 0
+
+        self.vy += GRAVITY
+        if self.rect:
+            self.rect.y += self.vy * dt
+        if self.rect and self.rect.colliderect(self.platform.rect):
+            if not self.on_platform:
+                self.state = PlayerState.RUNNING
+                self.frame_index = 0
+                self.frame_timer = 0
+                self.on_platform = True
+            self.vy = 0
+            self.rect.bottom = self.platform.rect.top

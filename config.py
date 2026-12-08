@@ -10,6 +10,14 @@ FPS = 60
 # Assets Location
 ASSETS = Path(__file__).parent / "assets"
 
+# Parallax
+PARALLAX_DIR = str(ASSETS / "bg")
+PARALLAX_LAYER_1_FILENAME = "parallax_1.png"
+PARALLAX_LAYER_2_FILENAME = "parallax_2.png"
+PARALLAX_LAYER_3_FILENAME = "parallax_3.png"
+PARALLAX_LAYER_1_SPEED = 240
+PARALLAX_LAYER_2_SPEED = 120
+PARALLAX_LAYER_3_SPEED = 40
 # Player
 PLAYER_DIR = str(ASSETS / "player")
 PLAYER_RUN_PATTERN = "run_*.png"

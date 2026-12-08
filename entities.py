@@ -6,6 +6,7 @@ import pygame
 
 from config import (
     GRAVITY,
+    PARALLAX_DIR,
     PLATFORM_DIR,
     PLATFORM_FILENAME,
     PLAYER_DIR,
@@ -32,7 +33,7 @@ class PlayerState(Enum):
 
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, platform, pos, *group):
+    def __init__(self, platform, jump_key, pos, *group):
         super().__init__()
         self.add(*group)
 
@@ -51,6 +52,7 @@ class Player(pygame.sprite.Sprite):
         self.frame_timer = 0
         self.frame_index = 0
         self.image = self.run_frames[self.frame_index]
+        self.jump_key = jump_key
 
         # Physics
         self.platform = platform
@@ -74,7 +76,7 @@ class Player(pygame.sprite.Sprite):
         self.image = frames[self.frame_index]
 
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE] and self.on_platform:
+        if keys[self.jump_key] and self.on_platform:
             self.vy += -PLAYER_JUMP_STRENGTH
             self.on_platform = False
             self.state = PlayerState.JUMPING
@@ -92,3 +94,25 @@ class Player(pygame.sprite.Sprite):
                 self.on_platform = True
             self.vy = 0
             self.rect.bottom = self.platform.rect.top
+
+
+class Parallax:
+    def __init__(self, filename, speed):
+        self.image = pygame.image.load(
+            os.path.join(PARALLAX_DIR, filename)
+        ).convert_alpha()
+        self.rect1 = self.image.get_frect(topleft=(0, 0))
+        self.rect2 = self.image.get_frect(topleft=self.rect1.topright)
+        self.speed = speed
+
+    def update(self, dt):
+        self.rect1.x -= self.speed * dt
+        self.rect2.x -= self.speed * dt
+        if self.rect1.right < 0:
+            self.rect1.topleft = self.rect2.topright
+        if self.rect2.right < 0:
+            self.rect2.topleft = self.rect1.topright
+
+    def draw(self, screen):
+        screen.blit(self.image, self.rect1)
+        screen.blit(self.image, self.rect2)

@@ -1,4 +1,5 @@
 import os
+import random
 from enum import Enum
 from pathlib import Path
 
@@ -6,9 +7,10 @@ import pygame
 
 from config import (
     GRAVITY,
+    JUMP_KEYS,
+    OBSTACLE_DIR,
     PARALLAX_DIR,
-    PLATFORM_DIR,
-    PLATFORM_FILENAME,
+    PLATFORM_POSITION,
     PLAYER_DIR,
     PLAYER_FRAME_DURATION,
     PLAYER_JUMP_PATTERN,
@@ -17,23 +19,13 @@ from config import (
 )
 
 
-class Platform(pygame.sprite.Sprite):
-    def __init__(self, pos, *group):
-        super().__init__()
-        self.add(*group)
-        self.image = pygame.image.load(os.path.join(PLATFORM_DIR, PLATFORM_FILENAME))
-        self.rect = self.image.get_frect(topleft=pos)
-
-        self.image = self.image.convert_alpha()
-
-
 class PlayerState(Enum):
     RUNNING = 1
     JUMPING = 2
 
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, platform, jump_key, pos, *group):
+    def __init__(self, pos, *group):
         super().__init__()
         self.add(*group)
 
@@ -52,10 +44,13 @@ class Player(pygame.sprite.Sprite):
         self.frame_timer = 0
         self.frame_index = 0
         self.image = self.run_frames[self.frame_index]
-        self.jump_key = jump_key
+        self.jump_key = random.choice(JUMP_KEYS)
+        self.jump_key_text = pygame.font.Font(None, 48)
+        self.jump_key_text_surface = self.jump_key_text.render(
+            f"JUMP_KEYS: {pygame.key.name(self.jump_key)}", False, "black", "white"
+        )
 
         # Physics
-        self.platform = platform
         self.vy = 0
         self.on_platform = True
 
@@ -77,6 +72,10 @@ class Player(pygame.sprite.Sprite):
 
         keys = pygame.key.get_pressed()
         if keys[self.jump_key] and self.on_platform:
+            self.jump_key = random.choice(JUMP_KEYS)
+            self.jump_key_text_surface = self.jump_key_text.render(
+                f"JUMP_KEYS: {pygame.key.name(self.jump_key)}", False, "black", "white"
+            )
             self.vy += -PLAYER_JUMP_STRENGTH
             self.on_platform = False
             self.state = PlayerState.JUMPING
@@ -86,28 +85,28 @@ class Player(pygame.sprite.Sprite):
         self.vy += GRAVITY
         if self.rect:
             self.rect.y += self.vy * dt
-        if self.rect and self.rect.colliderect(self.platform.rect):
+        if self.rect and self.rect.bottom > PLATFORM_POSITION.y:
             if not self.on_platform:
                 self.state = PlayerState.RUNNING
                 self.frame_index = 0
                 self.frame_timer = 0
                 self.on_platform = True
             self.vy = 0
-            self.rect.bottom = self.platform.rect.top
+            self.rect.bottom = PLATFORM_POSITION.y
 
 
 class Parallax:
-    def __init__(self, filename, speed):
+    def __init__(self, filename, pos, speed):
         self.image = pygame.image.load(
             os.path.join(PARALLAX_DIR, filename)
         ).convert_alpha()
-        self.rect1 = self.image.get_frect(topleft=(0, 0))
+        self.rect1 = self.image.get_frect(topleft=pos)
         self.rect2 = self.image.get_frect(topleft=self.rect1.topright)
         self.speed = speed
 
     def update(self, dt):
-        self.rect1.x -= self.speed * dt
-        self.rect2.x -= self.speed * dt
+        self.rect1.x += -self.speed * dt
+        self.rect2.x += -self.speed * dt
         if self.rect1.right < 0:
             self.rect1.topleft = self.rect2.topright
         if self.rect2.right < 0:
@@ -116,3 +115,19 @@ class Parallax:
     def draw(self, screen):
         screen.blit(self.image, self.rect1)
         screen.blit(self.image, self.rect2)
+
+
+class Obstacle(pygame.sprite.Sprite):
+    def __init__(self, filename, pos, vx, *group):
+        super().__init__()
+        self.add(*group)
+        self.image = pygame.image.load(
+            os.path.join(OBSTACLE_DIR, filename)
+        ).convert_alpha()
+        self.rect = self.image.get_frect(midbottom=pos)
+        self.vx = vx
+
+    def update(self, dt):
+        self.rect.x += -self.vx * dt
+        if self.rect.right < 0:
+            self.kill()

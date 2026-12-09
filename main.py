@@ -1,78 +1,58 @@
-import random
-
 import pygame
 
 from config import (
     FPS,
-    JUMP_KEY_SWAP_CD,
-    JUMP_KEYS,
-    PARALLAX_LAYER_1_FILENAME,
-    PARALLAX_LAYER_1_SPEED,
-    PARALLAX_LAYER_2_FILENAME,
-    PARALLAX_LAYER_2_SPEED,
-    PARALLAX_LAYER_3_FILENAME,
-    PARALLAX_LAYER_3_SPEED,
-    PLATFORM_POSITION,
     SCREEN_HEIGHT,
     SCREEN_WIDTH,
 )
-from entities import Parallax, Platform, Player
+from gamestate import Game, GameState
 
+# Start
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 clock = pygame.time.Clock()
 running = True
 
-# game state
-swap_jump_key_counter = 0
-jump_key = random.choice(JUMP_KEYS)
-
-# Groups
-updatables = pygame.sprite.Group()
-drawables = pygame.sprite.Group()
-
-# Spawner
-parrallax_bgs = [
-    Parallax(PARALLAX_LAYER_3_FILENAME, PARALLAX_LAYER_3_SPEED),
-    Parallax(PARALLAX_LAYER_2_FILENAME, PARALLAX_LAYER_2_SPEED),
-    Parallax(PARALLAX_LAYER_1_FILENAME, PARALLAX_LAYER_1_SPEED),
-]
-platform = Platform(PLATFORM_POSITION, updatables, drawables)
-player = Player(platform, jump_key, platform.rect.midtop, updatables, drawables)
-
-# font
-text = pygame.font.Font(None, 48)
-text_surface = text.render(
-    f"JUMP_KEYS: {pygame.key.name(jump_key)}", False, "black", "white"
-)
-
+game = Game()
+game_state = GameState.MENU
 while running:
     dt = clock.tick(FPS) / 1000
-
-    # Random Jump Key
-    swap_jump_key_counter += dt
-    if swap_jump_key_counter > JUMP_KEY_SWAP_CD:
-        jump_key = random.choice(JUMP_KEYS)
-        player.jump_key = jump_key
-        text_surface = text.render(
-            f"JUMP_KEYS: {pygame.key.name(jump_key)}", False, "black", "white"
-        )
-        swap_jump_key_counter = 0
 
     # updates
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-    for parallax_bg in parrallax_bgs:
-        parallax_bg.update(dt)
-    updatables.update(dt)
+        if event.type == pygame.KEYDOWN and (
+            game_state == GameState.MENU or game_state == GameState.GAME_OVER
+        ):
+            if event.key == pygame.K_y:
+                game = Game()
+                game_state = GameState.PLAYING
+            elif event.key == pygame.K_n:
+                running = False
+    if game_state == GameState.PLAYING:
+        # obstacle Spawner
+        game.spawn_obstacles(dt)
+
+        for parallax_bg in game.parrallax_bgs:
+            parallax_bg.update(dt)
+        for obstacle in game.obstacles:
+            if obstacle.rect.colliderect(game.player.rect):
+                game_state = GameState.GAME_OVER
+        game.updatables.update(dt)
 
     # draw
     screen.fill("#fd7c72")
-    for parallax_bg in parrallax_bgs:
-        parallax_bg.draw(screen)
-    drawables.draw(screen)
-    screen.blit(text_surface, (0, 0))
+    match game_state:
+        case GameState.PLAYING:
+            for parallax_bg in game.parrallax_bgs:
+                parallax_bg.draw(screen)
+            game.drawables.draw(screen)
+            screen.blit(game.player.jump_key_text_surface, (0, 0))
+        case GameState.MENU:
+            screen.fill("green")
+        case GameState.GAME_OVER:
+            screen.fill("red")
 
     pygame.display.flip()
 

@@ -10,6 +10,10 @@ FPS = 60
 # Assets Location
 ASSETS = Path(__file__).parent / "assets"
 
+# Game UI
+UI_DIR = str(ASSETS / "ui")
+MENU_FILENAME = "menu.png"
+GAME_OVER_FILENAME = "game_over.png"
 # Parallax
 PARALLAX_DIR = str(ASSETS / "bg")
 PARALLAX_LAYER_1_FILENAME = "parallax_1.png"
@@ -18,23 +22,31 @@ PARALLAX_LAYER_3_FILENAME = "parallax_3.png"
 PARALLAX_LAYER_1_SPEED = 240
 PARALLAX_LAYER_2_SPEED = 120
 PARALLAX_LAYER_3_SPEED = 40
+
 # Player
 PLAYER_DIR = str(ASSETS / "player")
 PLAYER_RUN_PATTERN = "run_*.png"
 PLAYER_JUMP_PATTERN = "jump_*.png"
 PLAYER_FRAME_DURATION = 0.1
 
+# Obstacles
+OBSTACLE_DIR = str(ASSETS / "obstacles")
+OBSTACLE_ROCK_FILENAME = "rock.png"
+OBSTACLE_LOG_FILENAME = "log.png"
+OBSTACLE_TYPES = [OBSTACLE_ROCK_FILENAME, OBSTACLE_LOG_FILENAME]
+OBSTACLE_MIN_INTERVAL = 1.2
+OBSTACLE_MAX_INTERVAL = 2.5
+
 # Platform
-PLATFORM_DIR = str(ASSETS / "platform")
 PLATFORM_FILENAME = "platform.png"
 PLATFORM_POSITION = pygame.Vector2(0, SCREEN_HEIGHT * 0.75)
+PLATFORM_SPEED = 400
 
 # Physics
-PLAYER_JUMP_STRENGTH = 2000
+PLAYER_JUMP_STRENGTH = 1500
 GRAVITY = 98
 
 # Jump Key Swap Mechanics
-JUMP_KEY_SWAP_CD = 5
 JUMP_KEYS = [
     pygame.K_1,
     pygame.K_2,
@@ -91,9 +103,9 @@ JUMP_KEYS = [
     pygame.K_LCTRL,
     pygame.K_RCTRL,
     pygame.K_LSUPER,
-    pygame.K_RSUPER,
+    # pygame.K_RSUPER,
     pygame.K_SPACE,
     pygame.K_LALT,
     pygame.K_RALT,
-    pygame.K_PRINTSCREEN,
+    # pygame.K_PRINTSCREEN,
 ]

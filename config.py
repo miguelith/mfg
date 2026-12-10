@@ -33,7 +33,12 @@ PLAYER_FRAME_DURATION = 0.1
 OBSTACLE_DIR = str(ASSETS / "obstacles")
 OBSTACLE_ROCK_FILENAME = "rock.png"
 OBSTACLE_LOG_FILENAME = "log.png"
-OBSTACLE_TYPES = [OBSTACLE_ROCK_FILENAME, OBSTACLE_LOG_FILENAME]
+OBSTACLE_MUSHROOM_FILENAME = "mushroom.png"
+OBSTACLE_TYPES = [
+    OBSTACLE_ROCK_FILENAME,
+    OBSTACLE_LOG_FILENAME,
+    OBSTACLE_MUSHROOM_FILENAME,
+]
 OBSTACLE_MIN_INTERVAL = 1.2
 OBSTACLE_MAX_INTERVAL = 2.5
 
@@ -58,10 +63,6 @@ JUMP_KEYS = [
     pygame.K_8,
     pygame.K_9,
     pygame.K_0,
-    pygame.K_MINUS,
-    pygame.K_EQUALS,
-    pygame.K_BACKSPACE,
-    pygame.K_TAB,
     pygame.K_q,
     pygame.K_w,
     pygame.K_e,
@@ -72,10 +73,6 @@ JUMP_KEYS = [
     pygame.K_i,
     pygame.K_o,
     pygame.K_p,
-    pygame.K_LEFTBRACKET,
-    pygame.K_RIGHTBRACKET,
-    pygame.K_BACKSLASH,
-    pygame.K_CAPSLOCK,
     pygame.K_a,
     pygame.K_s,
     pygame.K_d,
@@ -85,9 +82,6 @@ JUMP_KEYS = [
     pygame.K_j,
     pygame.K_k,
     pygame.K_l,
-    pygame.K_SEMICOLON,
-    pygame.K_QUOTE,
-    pygame.K_RETURN,
     pygame.K_z,
     pygame.K_x,
     pygame.K_c,
@@ -95,17 +89,4 @@ JUMP_KEYS = [
     pygame.K_b,
     pygame.K_n,
     pygame.K_m,
-    pygame.K_COMMA,
-    pygame.K_PERIOD,
-    pygame.K_SLASH,
-    pygame.K_LSHIFT,
-    pygame.K_RSHIFT,
-    pygame.K_LCTRL,
-    pygame.K_RCTRL,
-    pygame.K_LSUPER,
-    # pygame.K_RSUPER,
-    pygame.K_SPACE,
-    pygame.K_LALT,
-    pygame.K_RALT,
-    # pygame.K_PRINTSCREEN,
 ]

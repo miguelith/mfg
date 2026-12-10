@@ -29,6 +29,8 @@ class GameState(Enum):
 
 class Game:
     def __init__(self) -> None:
+        self.state = GameState.MENU
+        self.score = 0.0
         self.spawn_timer = 0.0
         self.next_spawn = random.uniform(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL)
 
@@ -38,7 +40,6 @@ class Game:
         self.obstacles = pygame.sprite.Group()
 
         # Spawner
-
         self.platform = Parallax(PLATFORM_FILENAME, PLATFORM_POSITION, PLATFORM_SPEED)
         self.parrallax_bgs = [
             Parallax(
@@ -57,6 +58,10 @@ class Game:
         )
         self.game_state = GameState.MENU
 
+    def update(self, dt):
+        self.score += dt
+        self.spawn_obstacles(dt)
+
     def spawn_obstacles(self, dt):
         self.spawn_timer += dt
         if self.spawn_timer >= self.next_spawn:
@@ -72,3 +77,6 @@ class Game:
                 self.drawables,
                 self.obstacles,
             )
+
+    def render_score(self):
+        return pygame.font.Font(None, 48).render(f"{self.score:.2f}", False, "black")

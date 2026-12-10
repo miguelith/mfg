@@ -47,7 +47,7 @@ class Player(pygame.sprite.Sprite):
         self.jump_key = random.choice(JUMP_KEYS)
         self.jump_key_text = pygame.font.Font(None, 48)
         self.jump_key_text_surface = self.jump_key_text.render(
-            f"JUMP_KEYS: {pygame.key.name(self.jump_key)}", False, "black", "white"
+            f"{pygame.key.name(self.jump_key)}", False, "black"
         )
 
         # Physics
@@ -74,7 +74,9 @@ class Player(pygame.sprite.Sprite):
         if keys[self.jump_key] and self.on_platform:
             self.jump_key = random.choice(JUMP_KEYS)
             self.jump_key_text_surface = self.jump_key_text.render(
-                f"JUMP_KEYS: {pygame.key.name(self.jump_key)}", False, "black", "white"
+                f"{pygame.key.name(self.jump_key)}",
+                False,
+                "black",
             )
             self.vy += -PLAYER_JUMP_STRENGTH
             self.on_platform = False
@@ -124,7 +126,7 @@ class Obstacle(pygame.sprite.Sprite):
         self.image = pygame.image.load(
             os.path.join(OBSTACLE_DIR, filename)
         ).convert_alpha()
-        self.rect = self.image.get_frect(midbottom=pos)
+        self.rect: pygame.FRect = self.image.get_frect(midbottom=pos)
         self.vx = vx
 
     def update(self, dt):

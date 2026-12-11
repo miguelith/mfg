@@ -1,22 +1,30 @@
+import os
 import random
 from enum import Enum
 
 import pygame
 
 from config import (
+    FONT_COLOR,
+    FONT_SIZE,
+    GAME_INFO_FILENAME,
+    GAME_OVER_FILENAME,
+    INITIAL_OBSTACLE_SPEED,
+    INITIAL_PARALLAX_LAYER_1_SPEED,
+    INITIAL_PARALLAX_LAYER_2_SPEED,
+    INITIAL_PARALLAX_LAYER_3_SPEED,
+    INITIAL_PLATFORM_SPEED,
+    MENU_FILENAME,
     OBSTACLE_MAX_INTERVAL,
     OBSTACLE_MIN_INTERVAL,
+    OBSTACLE_SPAWN_LOC_X,
     OBSTACLE_TYPES,
     PARALLAX_LAYER_1_FILENAME,
-    PARALLAX_LAYER_1_SPEED,
     PARALLAX_LAYER_2_FILENAME,
-    PARALLAX_LAYER_2_SPEED,
     PARALLAX_LAYER_3_FILENAME,
-    PARALLAX_LAYER_3_SPEED,
     PLATFORM_FILENAME,
     PLATFORM_POSITION,
-    PLATFORM_SPEED,
-    SCREEN_WIDTH,
+    UI_DIR,
 )
 from entities import Obstacle, Parallax, Player
 
@@ -33,6 +41,19 @@ class Game:
         self.score = 0.0
         self.spawn_timer = 0.0
         self.next_spawn = random.uniform(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL)
+        self.score_text = pygame.font.Font(None, FONT_SIZE)
+        self.score_text_surface = self.score_text.render(
+            f"{int(self.score)}", False, FONT_COLOR
+        )
+
+        # UI
+        self.menu_ui = pygame.image.load(os.path.join(UI_DIR, MENU_FILENAME)).convert()
+        self.game_info_ui = pygame.image.load(
+            os.path.join(UI_DIR, GAME_INFO_FILENAME)
+        ).convert_alpha()
+        self.game_over_ui = pygame.image.load(
+            os.path.join(UI_DIR, GAME_OVER_FILENAME)
+        ).convert()
 
         # Groups
         self.updatables = pygame.sprite.Group()
@@ -40,16 +61,27 @@ class Game:
         self.obstacles = pygame.sprite.Group()
 
         # Spawner
-        self.platform = Parallax(PLATFORM_FILENAME, PLATFORM_POSITION, PLATFORM_SPEED)
+        self.platform = Parallax(
+            PLATFORM_FILENAME, PLATFORM_POSITION, INITIAL_PLATFORM_SPEED, self
+        )
         self.parrallax_bgs = [
             Parallax(
-                PARALLAX_LAYER_3_FILENAME, pygame.Vector2(0, 0), PARALLAX_LAYER_3_SPEED
+                PARALLAX_LAYER_3_FILENAME,
+                pygame.Vector2(0, 0),
+                INITIAL_PARALLAX_LAYER_3_SPEED,
+                self,
             ),
             Parallax(
-                PARALLAX_LAYER_2_FILENAME, pygame.Vector2(0, 0), PARALLAX_LAYER_2_SPEED
+                PARALLAX_LAYER_2_FILENAME,
+                pygame.Vector2(0, 0),
+                INITIAL_PARALLAX_LAYER_2_SPEED,
+                self,
             ),
             Parallax(
-                PARALLAX_LAYER_1_FILENAME, pygame.Vector2(0, 0), PARALLAX_LAYER_1_SPEED
+                PARALLAX_LAYER_1_FILENAME,
+                pygame.Vector2(0, 0),
+                INITIAL_PARALLAX_LAYER_1_SPEED,
+                self,
             ),
             self.platform,
         ]
@@ -60,6 +92,9 @@ class Game:
 
     def update(self, dt):
         self.score += dt
+        self.score_text_surface = self.score_text.render(
+            f"{int(self.score)}", False, FONT_COLOR
+        )
         self.spawn_obstacles(dt)
 
     def spawn_obstacles(self, dt):
@@ -71,12 +106,10 @@ class Game:
             )
             Obstacle(
                 random.choice(OBSTACLE_TYPES),
-                pygame.Vector2(SCREEN_WIDTH + 64, self.platform.rect1.top),
-                400,
+                pygame.Vector2(OBSTACLE_SPAWN_LOC_X, self.platform.rect1.top),
+                INITIAL_OBSTACLE_SPEED,
+                self,
                 self.updatables,
                 self.drawables,
                 self.obstacles,
             )
-
-    def render_score(self):
-        return pygame.font.Font(None, 48).render(f"{self.score:.2f}", False, "black")

@@ -6,6 +6,9 @@ from pathlib import Path
 import pygame
 
 from config import (
+    DIFFICULTY_INCREASE_RATE,
+    FONT_COLOR,
+    FONT_SIZE,
     GRAVITY,
     JUMP_KEYS,
     OBSTACLE_DIR,
@@ -45,9 +48,9 @@ class Player(pygame.sprite.Sprite):
         self.frame_index = 0
         self.image = self.run_frames[self.frame_index]
         self.jump_key = random.choice(JUMP_KEYS)
-        self.jump_key_text = pygame.font.Font(None, 48)
+        self.jump_key_text = pygame.font.Font(None, FONT_SIZE)
         self.jump_key_text_surface = self.jump_key_text.render(
-            f"{pygame.key.name(self.jump_key)}", False, "black"
+            f"{pygame.key.name(self.jump_key)}".upper(), False, FONT_COLOR
         )
 
         # Physics
@@ -74,9 +77,9 @@ class Player(pygame.sprite.Sprite):
         if keys[self.jump_key] and self.on_platform:
             self.jump_key = random.choice(JUMP_KEYS)
             self.jump_key_text_surface = self.jump_key_text.render(
-                f"{pygame.key.name(self.jump_key)}",
+                f"{pygame.key.name(self.jump_key)}".upper(),
                 False,
-                "black",
+                FONT_COLOR,
             )
             self.vy += -PLAYER_JUMP_STRENGTH
             self.on_platform = False
@@ -98,15 +101,20 @@ class Player(pygame.sprite.Sprite):
 
 
 class Parallax:
-    def __init__(self, filename, pos, speed):
+    def __init__(self, filename: str, pos: pygame.Vector2, speed: float, game):
         self.image = pygame.image.load(
             os.path.join(PARALLAX_DIR, filename)
         ).convert_alpha()
         self.rect1 = self.image.get_frect(topleft=pos)
         self.rect2 = self.image.get_frect(topleft=self.rect1.topright)
+        self.initial_speed = speed
         self.speed = speed
+        self.game = game
 
     def update(self, dt):
+        self.speed = self.initial_speed + (
+            self.initial_speed * DIFFICULTY_INCREASE_RATE * self.game.score
+        )
         self.rect1.x += -self.speed * dt
         self.rect2.x += -self.speed * dt
         if self.rect1.right < 0:
@@ -120,16 +128,23 @@ class Parallax:
 
 
 class Obstacle(pygame.sprite.Sprite):
-    def __init__(self, filename, pos, vx, *group):
+    def __init__(
+        self, filename: str, pos: pygame.Vector2, initial_vx: float, game, *group
+    ):
         super().__init__()
         self.add(*group)
         self.image = pygame.image.load(
             os.path.join(OBSTACLE_DIR, filename)
         ).convert_alpha()
         self.rect: pygame.FRect = self.image.get_frect(midbottom=pos)
-        self.vx = vx
+        self.initial_vx = initial_vx
+        self.vx = initial_vx
+        self.game = game
 
     def update(self, dt):
+        self.vx = self.initial_vx + (
+            self.initial_vx * DIFFICULTY_INCREASE_RATE * self.game.score
+        )
         self.rect.x += -self.vx * dt
         if self.rect.right < 0:
             self.kill()

@@ -1,14 +1,12 @@
-import os
-
 import pygame
 
 from config import (
+    BASE_BG,
     FPS,
-    GAME_OVER_FILENAME,
-    MENU_FILENAME,
+    JUMP_KEY_TEXT_LOC,
+    SCORE_TEXT_LOC,
     SCREEN_HEIGHT,
     SCREEN_WIDTH,
-    UI_DIR,
 )
 from game import Game, GameState
 
@@ -35,9 +33,7 @@ while running:
             elif event.key == pygame.K_n:
                 game.state = GameState.MENU
     if game.state == GameState.PLAYING:
-        game.score += dt
-        # obstacle Spawner
-        game.spawn_obstacles(dt)
+        game.update(dt)
 
         for parallax_bg in game.parrallax_bgs:
             parallax_bg.update(dt)
@@ -47,23 +43,33 @@ while running:
         game.updatables.update(dt)
 
     # draw
-    screen.fill("#fd7c72")
+    screen.fill(BASE_BG)
     match game.state:
         case GameState.PLAYING:
             for parallax_bg in game.parrallax_bgs:
                 parallax_bg.draw(screen)
             game.drawables.draw(screen)
-            screen.blit(game.player.jump_key_text_surface, (0, 0))
-            screen.blit(game.render_score(), (0, 64))
-        case GameState.MENU:
+            screen.blit(game.game_info_ui)
             screen.blit(
-                pygame.image.load(os.path.join(UI_DIR, MENU_FILENAME)).convert()
+                game.player.jump_key_text_surface,
+                game.player.jump_key_text_surface.get_frect(
+                    midbottom=JUMP_KEY_TEXT_LOC
+                ),
             )
+            screen.blit(
+                game.score_text_surface,
+                game.score_text_surface.get_frect(midtop=SCORE_TEXT_LOC),
+            )
+        case GameState.MENU:
+            screen.blit(game.menu_ui)
         case GameState.GAME_OVER:
             screen.blit(
-                pygame.image.load(os.path.join(UI_DIR, GAME_OVER_FILENAME)).convert()
+                game.game_over_ui,
             )
-            screen.blit(game.render_score(), (0, 64))
+            screen.blit(
+                game.score_text_surface,
+                game.score_text_surface.get_frect(midtop=SCORE_TEXT_LOC),
+            )
 
     pygame.display.flip()
 

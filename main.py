@@ -1,7 +1,7 @@
 import pygame
 
 from config import (
-    BASE_BG,
+    BASE_BG_COLOR,
     FPS,
     JUMP_KEY_TEXT_LOC,
     SCORE_TEXT_LOC,
@@ -43,7 +43,7 @@ while running:
         game.updatables.update(dt)
 
     # draw
-    screen.fill(BASE_BG)
+    screen.fill(BASE_BG_COLOR)
     match game.state:
         case GameState.PLAYING:
             for parallax_bg in game.parrallax_bgs:

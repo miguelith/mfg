@@ -75,7 +75,10 @@ class Player(pygame.sprite.Sprite):
 
         keys = pygame.key.get_pressed()
         if keys[self.jump_key] and self.on_platform:
-            self.jump_key = random.choice(JUMP_KEYS)
+            rand_key = random.choice(JUMP_KEYS)
+            while rand_key == self.jump_key:
+                rand_key = random.choice(JUMP_KEYS)
+            self.jump_key = rand_key
             self.jump_key_text_surface = self.jump_key_text.render(
                 f"{pygame.key.name(self.jump_key)}".upper(),
                 False,

@@ -1,7 +1,11 @@
+import os
+
 import pygame
 
 from config import (
+    AUDIO_DIR,
     BASE_BG_COLOR,
+    BGM_AUDIO_FILENAME,
     FPS,
     JUMP_KEY_TEXT_LOC,
     SCORE_TEXT_LOC,
@@ -17,6 +21,13 @@ clock = pygame.time.Clock()
 running = True
 
 game = Game()
+
+import pygame
+
+pygame.mixer.init()
+pygame.mixer.music.load(os.path.join(AUDIO_DIR, BGM_AUDIO_FILENAME))
+pygame.mixer.music.play(loops=-1)
+
 while running:
     dt = clock.tick(FPS) / 1000
 

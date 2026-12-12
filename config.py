@@ -1,4 +1,4 @@
-from pathlib import Path
+import os
 
 import pygame
 
@@ -8,10 +8,10 @@ SCREEN_HEIGHT = 360
 FPS = 60
 
 # Assets Location
-ASSETS = Path(__file__).parent / "assets"
+ASSETS = os.path.join(os.path.dirname(__file__), "assets")
 
 # Game UI
-UI_DIR = str(ASSETS / "ui")
+UI_DIR = os.path.join(ASSETS, "ui")
 MENU_FILENAME = "menu.png"
 GAME_OVER_FILENAME = "game_over.png"
 GAME_INFO_FILENAME = "game_info.png"
@@ -21,11 +21,16 @@ SCORE_TEXT_LOC = pygame.Vector2(SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.075)
 FONT_SIZE = 24
 FONT_COLOR = "black"
 
+# Game SFX
+AUDIO_DIR = os.path.join(ASSETS, "audio")
+JUMP_AUDIO_FILENAME = "jump.ogg"
+BGM_AUDIO_FILENAME = "bgm.ogg"
+
 # Game State
 DIFFICULTY_INCREASE_RATE = 0.01
 
 # Parallax
-PARALLAX_DIR = str(ASSETS / "bg")
+PARALLAX_DIR = os.path.join(ASSETS, "bg")
 PARALLAX_LAYER_1_FILENAME = "parallax_1.png"
 PARALLAX_LAYER_2_FILENAME = "parallax_2.png"
 PARALLAX_LAYER_3_FILENAME = "parallax_3.png"
@@ -34,13 +39,13 @@ INITIAL_PARALLAX_LAYER_2_SPEED = 60
 INITIAL_PARALLAX_LAYER_3_SPEED = 20
 
 # Player
-PLAYER_DIR = str(ASSETS / "player")
+PLAYER_DIR = os.path.join(ASSETS, "player")
 PLAYER_RUN_PATTERN = "run_*.png"
 PLAYER_JUMP_PATTERN = "jump_*.png"
 PLAYER_FRAME_DURATION = 0.1
 
 # Obstacles
-OBSTACLE_DIR = str(ASSETS / "obstacles")
+OBSTACLE_DIR = os.path.join(ASSETS, "obstacles")
 OBSTACLE_ROCK_FILENAME = "rock.png"
 OBSTACLE_LOG_FILENAME = "log.png"
 OBSTACLE_MUSHROOM_FILENAME = "mushroom.png"

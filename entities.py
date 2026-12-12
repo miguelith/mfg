@@ -1,22 +1,23 @@
+import glob
 import os
 import random
 from enum import Enum
-from pathlib import Path
 
 import pygame
 
 from config import (
+    AUDIO_DIR,
     DIFFICULTY_INCREASE_RATE,
     FONT_COLOR,
     FONT_SIZE,
     GRAVITY,
+    JUMP_AUDIO_FILENAME,
     JUMP_KEYS,
     OBSTACLE_DIR,
     PARALLAX_DIR,
     PLATFORM_POSITION,
     PLAYER_DIR,
     PLAYER_FRAME_DURATION,
-    PLAYER_JUMP_PATTERN,
     PLAYER_JUMP_STRENGTH,
     PLAYER_RUN_PATTERN,
 )
@@ -35,12 +36,12 @@ class Player(pygame.sprite.Sprite):
         # Animations
         self.run_frames = [
             pygame.image.load(frame)
-            for frame in sorted(Path(PLAYER_DIR).glob(PLAYER_RUN_PATTERN))
+            for frame in sorted(glob.glob(os.path.join(PLAYER_DIR, PLAYER_RUN_PATTERN)))
         ]
         self.rect = self.run_frames[0].get_frect(midbottom=pos)
         self.jump_frames = [
             pygame.image.load(frame).convert_alpha()
-            for frame in sorted(Path(PLAYER_DIR).glob(PLAYER_JUMP_PATTERN))
+            for frame in sorted(glob.glob(os.path.join(PLAYER_DIR, PLAYER_RUN_PATTERN)))
         ]
         self.run_frames = [f.convert_alpha() for f in self.run_frames]
         self.state = PlayerState.RUNNING
@@ -56,6 +57,9 @@ class Player(pygame.sprite.Sprite):
         # Physics
         self.vy = 0
         self.on_platform = True
+        self.jump_audio = pygame.mixer.Sound(
+            os.path.join(AUDIO_DIR, JUMP_AUDIO_FILENAME)
+        )
 
     def update(self, dt):
         frames = None
@@ -89,6 +93,7 @@ class Player(pygame.sprite.Sprite):
             self.state = PlayerState.JUMPING
             self.frame_index = 0
             self.frame_timer = 0
+            self.jump_audio.play()
 
         self.vy += GRAVITY
         if self.rect:

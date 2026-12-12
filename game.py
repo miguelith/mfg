@@ -39,11 +39,12 @@ class Game:
     def __init__(self) -> None:
         self.state = GameState.MENU
         self.score = 0.0
+        self.prev_score = 0.0
         self.spawn_timer = 0.0
         self.next_spawn = random.uniform(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL)
         self.score_text = pygame.font.Font(None, FONT_SIZE)
         self.score_text_surface = self.score_text.render(
-            f"{int(self.score)}", False, FONT_COLOR
+            f"Score: {int(self.score)}", False, FONT_COLOR
         )
 
         # UI
@@ -91,10 +92,13 @@ class Game:
         self.game_state = GameState.MENU
 
     def update(self, dt):
+        self.prev_score = self.score
         self.score += dt
-        self.score_text_surface = self.score_text.render(
-            f"{int(self.score)}", False, FONT_COLOR
-        )
+        if int(self.score) > int(self.prev_score):
+            self.prev_score = self.score
+            self.score_text_surface = self.score_text.render(
+                f"Score: {int(self.score)}", False, FONT_COLOR
+            )
         self.spawn_obstacles(dt)
 
     def spawn_obstacles(self, dt):
